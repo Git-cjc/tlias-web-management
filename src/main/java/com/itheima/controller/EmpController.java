@@ -70,6 +70,6 @@ public class EmpController {
         log.info("查询员工列表");
 
         // 调用service层方法查询员工列表
-        return Result.success();
+        return Result.success(empService.listAll());
     }
 }

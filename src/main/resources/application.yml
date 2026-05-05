@@ -4,7 +4,7 @@ spring:
     url: jdbc:mysql://127.0.0.1:3306/tlias_mp
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
-    password: ${DB_PASSWORD}
+    password: "003114"
 
 # 配置Spring事务管理的debug级别日志
 logging:

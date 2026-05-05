@@ -1,6 +1,7 @@
 package com.itheima.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,7 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -164,5 +168,77 @@ public class EmpServiceImpl extends ServiceImpl<EmpMapper, Emp> implements EmpSe
 
         // 删除员工工作经历信息
         exprService.remove(Wrappers.<EmpExpr>lambdaQuery().in(EmpExpr::getEmpId, ids));
+    }
+
+    @Override
+    public List<Emp> listAll() {
+        return lambdaQuery()
+                .orderByDesc(Emp::getUpdateTime)
+                .list();
+    }
+
+    @Override
+    public List<Map<String, Object>> countEmpGenderData() {
+        Map<Integer, Long> genderCountMap = listMaps(new QueryWrapper<Emp>()
+                .select("gender", "count(*) as value")
+                .groupBy("gender")).stream()
+                .filter(item -> item.get("gender") != null)
+                .collect(Collectors.toMap(
+                        item -> ((Number) item.get("gender")).intValue(),
+                        item -> ((Number) item.get("value")).longValue()
+                ));
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        result.add(buildNameValue("男性员工", genderCountMap.getOrDefault(1, 0L)));
+        result.add(buildNameValue("女性员工", genderCountMap.getOrDefault(2, 0L)));
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> countEmpJobData() {
+        Map<Integer, Long> jobCountMap = listMaps(new QueryWrapper<Emp>()
+                .select("job", "count(*) as value")
+                .groupBy("job")).stream()
+                .filter(item -> item.get("job") != null)
+                .collect(Collectors.toMap(
+                        item -> ((Number) item.get("job")).intValue(),
+                        item -> ((Number) item.get("value")).longValue()
+                ));
+
+        LinkedHashMap<Integer, String> jobNameMap = new LinkedHashMap<>();
+        jobNameMap.put(1, "班主任");
+        jobNameMap.put(2, "讲师");
+        jobNameMap.put(3, "学工主管");
+        jobNameMap.put(4, "教研主管");
+        jobNameMap.put(5, "咨询师");
+
+        List<String> jobList = new ArrayList<>();
+        List<Long> dataList = new ArrayList<>();
+        jobNameMap.forEach((job, jobName) -> {
+            jobList.add(jobName);
+            dataList.add(jobCountMap.getOrDefault(job, 0L));
+        });
+
+        List<Map<String, Object>> nullJobData = listMaps(new QueryWrapper<Emp>()
+                .select("count(*) as value")
+                .isNull("job"));
+        long otherCount = nullJobData.isEmpty() || nullJobData.get(0).get("value") == null
+                ? 0L : ((Number) nullJobData.get(0).get("value")).longValue();
+        if (otherCount > 0) {
+            jobList.add("其他");
+            dataList.add(otherCount);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("jobList", jobList);
+        result.put("dataList", dataList);
+        return result;
+    }
+
+    private Map<String, Object> buildNameValue(String name, Long value) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("name", name);
+        result.put("value", value);
+        return result;
     }
 }

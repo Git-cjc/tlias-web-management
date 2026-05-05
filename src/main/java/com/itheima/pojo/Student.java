@@ -1,5 +1,8 @@
 package com.itheima.pojo;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,6 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Student {
+    @TableId(value = "id", type = IdType.AUTO)
     private Integer id; //ID
     private String name; //姓名
     private String no; //序号
@@ -27,5 +31,7 @@ public class Student {
     private LocalDateTime createTime; //创建时间
     private LocalDateTime updateTime; //修改时间
 
+
+    @TableField(exist = false)
     private String clazzName;//班级名称
 }

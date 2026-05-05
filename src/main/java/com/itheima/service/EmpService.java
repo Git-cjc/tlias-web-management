@@ -6,6 +6,7 @@ import com.itheima.pojo.EmpQueryParam;
 import com.itheima.pojo.PageResult;
 
 import java.util.List;
+import java.util.Map;
 
 public interface EmpService extends IService<Emp> {
     /**
@@ -36,4 +37,25 @@ public interface EmpService extends IService<Emp> {
      * @param ids 员工ID列表
      */
     void removeEmpsByIds(List<Integer> ids);
+
+    /**
+     * 查询全部员工
+     *
+     * @return 员工列表
+     */
+    List<Emp> listAll();
+
+    /**
+     * 统计员工性别人数
+     *
+     * @return 统计结果
+     */
+    List<Map<String, Object>> countEmpGenderData();
+
+    /**
+     * 统计员工职位人数
+     *
+     * @return 统计结果
+     */
+    Map<String, Object> countEmpJobData();
 }

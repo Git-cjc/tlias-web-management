@@ -23,27 +23,27 @@ public class ReportController {
     public Result getEmpJobData(){
         log.info("员工职位人数统计");
 
-        return Result.success();
+        return Result.success(empService.countEmpJobData());
     }
 
     @GetMapping("/empGenderData")
     public Result getEmpGenderData(){
         log.info("员工性别人数统计");
 
-        return Result.success();
+        return Result.success(empService.countEmpGenderData());
     }
 
     @GetMapping("/studentCountData")
     public Result studentCountData() {
         log.info("班级人数统计...");
 
-        return Result.success();
+        return Result.success(studentService.countStudentCountData());
     }
 
     @GetMapping("/studentDegreeData")
     public Result studentDegreeData() {
         log.info("学员学历统计...");
 
-        return Result.success();
+        return Result.success(studentService.countStudentDegreeData());
     }
 }
